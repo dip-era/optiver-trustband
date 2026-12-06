@@ -1,0 +1,25 @@
+{
+  "levels": [
+    0.8,
+    0.9,
+    0.95
+  ],
+  "n_seeds": 10,
+  "group_sizes": {
+    "period": {
+      "calm": 18357,
+      "stress": 3567
+    },
+    "trust": {
+      "no tweets": 10862,
+      "low": 7123,
+      "high": 3939
+    },
+    "vol": {
+      "mid": 7308,
+      "low": 7308,
+      "high": 7308
+    }
+  },
+  "runtime_s": 168
+}

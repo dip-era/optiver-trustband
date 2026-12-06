@@ -52,3 +52,21 @@ def test_mondrian_buckets_cover_each_group():
     assert hit_pooled[groups == 1].mean() < 0.85
     for g in (0, 1):
         assert abs(hit_mond[groups == g].mean() - 0.90) < 0.02
+
+
+def test_static_split_matches_mapie_when_calibration_exceeds_window():
+    """Regression test: the ACI window must not truncate the calibration set of static split conformal."""
+    from mapie.regression import SplitConformalRegressor
+    from sklearn.linear_model import LinearRegression
+
+    rng = np.random.default_rng(3)
+    x_tr, x_cal, x_te = (rng.normal(size=(n, 1)) for n in (500, 6000, 2000))
+    f = lambda x: 2 * x[:, 0] + rng.standard_t(3, size=len(x))  # noqa: E731
+    model = LinearRegression().fit(x_tr, f(x_tr))
+    y_cal, y_te = f(x_cal), f(x_te)
+    cal = np.abs(y_cal - model.predict(x_cal))
+    ours = online_conformal(_days(40, 50), y_te, model.predict(x_te), np.ones(len(y_te)), cal,
+                            adaptive=False, alpha=ALPHA, window=4000)
+    _, pis = SplitConformalRegressor(model, confidence_level=0.9, prefit=True).conformalize(x_cal, y_cal).predict_interval(x_te)
+    mapie_half = (pis[:, 1, 0] - pis[:, 0, 0]) / 2
+    assert np.max(np.abs(ours - mapie_half)) < 0.01 * mapie_half.mean()

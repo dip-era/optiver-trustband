@@ -31,3 +31,9 @@ def attention_spike_uplift(df: pd.DataFrame, col: str, q: float = 0.95, n_boot: 
     boot = [t.ay_n[top].sample(frac=1, replace=True, random_state=b).mean()
             / t.ay_n[~top].sample(frac=1, replace=True, random_state=b).mean() - 1 for b in range(n_boot)]
     return {"uplift": float(uplift), "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))]}
+
+
+def coverage_by_group(hit, groups) -> dict:
+    """Coverage within each group label, e.g. trust bucket or volatility regime."""
+    s = pd.Series(np.asarray(hit, float)).groupby(np.asarray(groups)).mean()
+    return {str(k): float(v) for k, v in s.items()}

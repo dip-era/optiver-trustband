@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrustBand Midway Report</title>
+<style>
+  @page { size: A4; margin: 8mm 11mm 7mm 11mm; }
+  :root { --ink:#1b2430; --muted:#5b6675; --accent:#1f5fbf; --line:#d6dbe2; --soft:#f2f5f9; --good:#1e7a46; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; font-size:8.6pt; line-height:1.3; color:var(--ink); background:#fff; }
+  h1 { font-size:15pt; margin:0 0 1px; letter-spacing:-0.2px; }
+  h1 span { color:var(--accent); font-weight:600; }
+  .sub { color:var(--muted); font-size:8.3pt; }
+  .meta { margin-top:2px; font-size:8.3pt; display:flex; flex-wrap:wrap; gap:1px 14px; }
+  hr { border:0; border-top:1.5px solid var(--accent); margin:4px 0 5px; }
+  h2 { font-size:9.2pt; margin:6px 0 2px; color:var(--accent); text-transform:uppercase; letter-spacing:0.3px; }
+  .status { background:var(--soft); border-left:3px solid var(--good); padding:3px 8px; }
+  .status b { color:var(--good); }
+  table { border-collapse:collapse; width:100%; font-size:8pt; }
+  th, td { padding:1.3px 5px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:600; }
+  td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tr.hl td { font-weight:600; background:#eaf2ff; }
+  .ok { color:var(--good); font-weight:600; white-space:nowrap; }
+  .cap { font-size:7.4pt; color:var(--muted); margin:1px 0 3px; }
+  img { width:95%; display:block; margin:3px auto 0; }
+  ul { margin:1px 0 0; padding-left:14px; }
+  li { margin:1.2px 0; }
+  code { font-family:Consolas, monospace; font-size:7.6pt; }
+  .foot { margin-top:5px; font-size:7.3pt; color:var(--muted); border-top:1px solid var(--line); padding-top:2px; }
+</style>
+</head>
+<body>
+
+<h1>TrustBand <span>· Midway Progress Report</span></h1>
+<div class="sub">Perceptron Hackathon 2026 (IITB–Optiver AI Innovation Lab) · Problem 10, Theme 6: AI You Can Actually Trust:
+fuse text with a price series into one signal and give every prediction a meaningful confidence bound.</div>
+<div class="meta">
+  <span><b>Team</b> tokenz</span><span><b>Team ID</b> TM-0E3C1AA2246</span>
+  <span><b>Member</b> Dipangsu Brahma (solo), IIT Guwahati</span>
+  <span><b>Code &amp; results</b> github.com/dip-era/optiver-trustband</span><span><b>Date</b> 6 Dec 2026</span>
+</div>
+<hr>
+
+<div class="status"><b>Status: on track.</b> The Minimum Viable scope runs end to end on real data and is reproducible from the public repo
+(4 scripts, 11 unit tests; every number below is saved under <code>results/</code>). Both stretch goals, the calibration check and robustness
+to manipulated text, have first results.</div>
+
+<h2>1 · Minimum Viable scope: what is built</h2>
+<table>
+<tr><th style="width:16%">Component</th><th>What it does</th><th style="width:7%">Status</th></tr>
+<tr><td>Data + leakage guard</td><td>StockNet: 88 US stocks, 119,641 tweets with account metadata. Each tweet counts toward the next 16:00 New York
+close. Time-ordered splits: train 2014 · calibrate Q1 2015 · test Apr 2015–Mar 2016 (21,924 stock-days).</td><td class="ok">done ✓</td></tr>
+<tr><td>Text signal</td><td>Frozen FinBERT sentiment (no look-ahead from an LLM that has read later news) and a per-tweet trust weight that
+down-weights automated clients, new accounts, cashtag spam and duplicates.</td><td class="ok">done ✓</td></tr>
+<tr><td>Fused forecast</td><td>LightGBM predicts next-day return ŷ from price + text; a second LightGBM predicts error size σ̂(x) from out-of-fold residuals.</td><td class="ok">done ✓</td></tr>
+<tr><td>Confidence bound</td><td>Band ŷ ± q·σ̂(x); q is updated daily by adaptive conformal inference (ACI), separately per trust bucket (Mondrian),
+with a trust gate that falls back to the price-only model on low-trust days.</td><td class="ok">done ✓</td></tr>
+<tr><td>Evaluation</td><td>Coverage (overall, worst 20 days, stress windows), width, bot-flood attacks. <b>New since Round 1:</b> 80/90/95% targets,
+MAPIE baselines, monthly walk-forward retraining, 10 attack seeds.</td><td class="ok">done ✓</td></tr>
+</table>
+
+<h2>2 · Results so far</h2>
+<table>
+<tr><th>90% band on the trust-weighted model</th><th class="n">Overall</th><th class="n">Worst 20 days</th><th class="n">Aug-15 crash</th>
+<th class="n">Jan-16 sell-off</th><th class="n">Median width</th></tr>
+<tr><td>Static split conformal (MAPIE)</td><td class="n">88.1%</td><td class="n">71.7%</td><td class="n">63.6%</td><td class="n">74.0%</td><td class="n">4.85%</td></tr>
+<tr><td>Static split, normalised by σ̂(x)</td><td class="n">88.6%</td><td class="n">82.0%</td><td class="n">76.7%</td><td class="n">84.7%</td><td class="n">4.60%</td></tr>
+<tr><td>Conformalized quantile regression, CQR (MAPIE)</td><td class="n">89.2%</td><td class="n">77.4%</td><td class="n">70.5%</td><td class="n">82.1%</td><td class="n">4.47%</td></tr>
+<tr><td>Monthly refit + recalibrated split</td><td class="n">89.8%</td><td class="n">79.2%</td><td class="n">72.3%</td><td class="n">86.2%</td><td class="n">4.75%</td></tr>
+<tr class="hl"><td>Adaptive conformal, ACI (ours)</td><td class="n">90.2%</td><td class="n">85.6%</td><td class="n">84.8%</td><td class="n">87.4%</td><td class="n">4.84%</td></tr>
+</table>
+<img src="../../results/phase1_overview.png" alt="Rolling coverage over the test year and promised vs delivered coverage in stress windows">
+<div class="cap">(a) Rolling 20-day coverage of each 90% band. (b) Promised vs delivered coverage inside the stress windows (monthly refit: 90% only).</div>
+
+<table>
+<tr><th>Bot flood on 10% of test stock-days · mean ± sd over 10 seeds</th><th class="n">Naive fusion</th><th class="n">Trust-weighted</th><th class="n">Trust gate + Mondrian</th></tr>
+<tr><td>Naive bots (new accounts, automated client, copy-paste text)</td><td class="n">+24.9 ± 1.0% (94.6%)</td><td class="n">+2.4 ± 1.2% (90.5%)</td><td class="n">−2.4 ± 1.6% (89.5%)</td></tr>
+<tr><td>Stealth bots (aged accounts, human client, unique text)</td><td class="n">+24.9 ± 1.2% (94.5%)</td><td class="n">+18.5 ± 1.1% (94.0%)</td><td class="n">+19.4 ± 1.1% (94.1%)</td></tr>
+</table>
+<div class="cap">Band inflation = median band width on attacked days vs clean days (ACI bands, 90% target). Coverage on attacked days in brackets.</div>
+
+<h2>3 · What we learned</h2>
+<ul>
+<li><b>Static conformal fails exactly when it matters:</b> 63.6% coverage in the Aug-2015 crash for a textbook 90% band; ACI held 84.8% at the same
+median width and delivers 80.2/90.2/95.1% at 80/90/95% targets. Our split conformal matches MAPIE's to within 0.002 (unit-tested).</li>
+<li><b>Retraining is not the fix:</b> monthly refit + recalibration still drops to 72.3% in the crash; the failure is calibration lag, which ACI corrects daily.</li>
+<li><b>Coverage holds within groups:</b> ACI gives 90.3% on the most volatile third of stock-days (static split 78.5%) and 89–91% on low- and high-trust days.</li>
+<li><b>Text predicts uncertainty, not direction:</b> sentiment vs next-day return ≈ 0 (rank corr. −0.016), but top-5% attention days move 16% more than
+usual (95% CI 10–23%); 20% (12–28%) with trust-weighted attention.</li>
+<li><b>"Valid" is not "meaningful":</b> bot floods keep naive bands valid but 25% wider (fake volatility). Trust weighting removes this for naive bots;
+stealth bots still inflate bands by ~19%, the main open problem.</li>
+</ul>
+
+<h2>4 · Plan to the finals (16 Dec)</h2>
+<ul>
+<li><b>8–10 Dec · Learned trust model:</b> LightGBM trust classifier on weak labels plus coordination features (same template, many accounts, minutes apart).</li>
+<li><b>10–12 Dec · Harder attacks:</b> LLM-paraphrased bot posts (open model via Groq) and noisy-label tests, with 10-seed error bars.</li>
+<li><b>12–14 Dec · News as a second source:</b> FNSPID subset with publisher-level trust.</li>
+<li><b>14–16 Dec · Demo:</b> Streamlit app: pick a stock and day, see forecast, band and trust breakdown, slide attack intensity live.</li>
+</ul>
+</body>
+</html>

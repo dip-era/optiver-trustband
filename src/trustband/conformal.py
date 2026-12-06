@@ -32,7 +32,10 @@ def online_conformal(dates, y, yhat, sigma, cal_scores, cal_groups=None, groups=
     for g in np.unique(np.concatenate([groups, cal_groups])):
         own = cal_scores[cal_groups == g]
         # a bucket with too few calibration scores borrows the pooled set
-        buf[g] = deque((own if len(own) >= min_group else cal_scores)[-window:], maxlen=window)
+        init = own if len(own) >= min_group else cal_scores
+        # the window is ACI's rolling memory; static split conformal keeps the whole calibration set
+        # (this makes the static case identical to textbook split conformal, checked against MAPIE)
+        buf[g] = deque(init[-window:], maxlen=window) if adaptive else deque(init)
         a_t[g] = alpha
 
     half = np.empty(len(y))

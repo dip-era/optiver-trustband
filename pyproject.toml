@@ -24,7 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 app = ["streamlit"]
-dev = ["pytest"]
+dev = ["pytest", "pypdfium2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
