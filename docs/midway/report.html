@@ -26,7 +26,6 @@
 <h1>TrustBand: Midway Progress Report</h1>
 <p class="info">Perceptron Hackathon 2026, Problem 10 (Theme 6: AI You Can Actually Trust)</p>
 <p class="info">Team tokenz (TM-0E3C1AA2246) | Dipangsu Brahma, IIT Guwahati (solo) | 6 December 2026</p>
-<p class="info">Code and results: github.com/dip-era/optiver-trustband</p>
 
 <h2>1. Progress so far</h2>
 <p>The minimum viable version from my Round 1 abstract is implemented and runs end to end on real data. The pipeline has four parts:</p>
@@ -40,7 +39,7 @@ spam and duplicate posts. I used FinBERT instead of an LLM to avoid look-ahead b
 conformal inference (ACI), which updates q every day, and keep a separate q for low- and high-trust days.</li>
 </ul>
 <p>Since Round 1 I have added checks at 80/90/95% targets, MAPIE baselines (split conformal and CQR), monthly retraining and 10 random
-seeds for the attack experiments. The repo has 11 unit tests, including leakage checks.</p>
+seeds for the attack experiments. The code has 11 unit tests, including leakage checks.</p>
 
 <h2>2. Results</h2>
 <p class="cap">Table 1: Coverage of 90% bands over the test year (trust-weighted model).</p>
